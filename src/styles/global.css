@@ -436,6 +436,7 @@ body {
 .article-back:hover { color: var(--color-ink); }
 
 .feed--resume {
+  min-width: 0;
   padding-top: 0;
 }
 
@@ -454,6 +455,8 @@ body {
 
 .resume-topbar-right {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 14px;
 }
@@ -1453,7 +1456,7 @@ body:has(.essay-hero) {
 
 /* ── Experience: company block ── */
 
-.experience-wrap { position: relative; }
+.experience-wrap { position: relative; container-type: inline-size; }
 
 .company-block {
   margin-bottom: 40px;
@@ -1536,7 +1539,7 @@ body:has(.essay-hero) {
 
 .role:last-child .role-line { display: none; }
 
-.role-content { flex: 1; padding-bottom: 20px; }
+.role-content { flex: 1; min-width: 0; padding-bottom: 20px; }
 .role:last-child .role-content { padding-bottom: 0; }
 
 .role-header {
@@ -1575,6 +1578,24 @@ body:has(.essay-hero) {
   animation: dot-pulse 2.8s ease-in-out infinite;
 }
 
+/* Keep role descriptions and bullets in the same column beside the detail panel. */
+.role-annotation,
+.exp-bullet {
+  width: min(100%, 680px);
+}
+
+@container (min-width: 860px) {
+  .role-annotation,
+  .exp-bullet { width: min(clamp(520px, 42vw, 680px), calc(100% - 340px)); }
+}
+
+.role-annotation-text,
+.exp-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
 /* ── Bullets ── */
 
 .exp-bullet {
@@ -1582,7 +1603,6 @@ body:has(.essay-hero) {
   align-items: baseline;
   gap: 8px;
   padding: 4px 0;
-  width: clamp(520px, 42vw, 680px);
 }
 
 .exp-dash {
@@ -1632,10 +1652,11 @@ body:has(.essay-hero) {
 }
 
 .panel-node {
-  position: absolute;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  margin-bottom: 14px;
   opacity: 0;
   transform: translateX(-4px);
   transition: opacity 0.18s ease, transform 0.18s ease;
@@ -1654,9 +1675,8 @@ body:has(.essay-hero) {
   font-weight: 400;
   color: var(--color-ink-4);
   line-height: 1.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
   max-width: 230px;
 }
 
@@ -2330,10 +2350,13 @@ body:has(.essay-hero) {
   .article-top + .prose { margin-top: 36px; }
 
   .feed .article-back { margin-bottom: 24px; }
+  .resume-topbar { gap: 16px; }
+  .resume-topbar .article-back { margin-bottom: 0; flex-shrink: 0; }
 
   .prose { font-size: 16px; }
 
   /* Resume: hide tree panel on mobile */
+  .role-annotation,
   .exp-bullet { width: 100%; }
   #detailPanel { display: none !important; }
   #curvesSvg { display: none; }
@@ -2393,7 +2416,8 @@ body:has(.essay-hero) {
   .company-block { animation: none; }
   .role--current .role-dot { animation: none; }
 
-  /* Full-width bullets, no fixed column */
+  /* Full-width role descriptions and bullets */
+  .role-annotation,
   .exp-bullet { width: 100%; }
 
   /* Page break hygiene */
