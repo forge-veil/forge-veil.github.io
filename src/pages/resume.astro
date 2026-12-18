@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Sidebar from '../components/Sidebar.astro';
 
-const updatedAt = 'April 2026';
+const updatedAt = 'December 2026';
 ---
 
 <BaseLayout title="Resume — Vatsal Bakshi" description="Work experience, education, and skills.">
@@ -47,15 +47,15 @@ const updatedAt = 'April 2026';
                   <div class="role-marker"><div class="role-dot"></div><div class="role-line"></div></div>
                   <div class="role-content">
                     <div class="role-header">
-                      <span class="role-title">Senior Engineering Manager<span class="role-dept"> — Architecture &amp; Strategic Initiatives, Crypto Services</span></span>
+                      <span class="role-title">Senior Engineering Manager<span class="role-dept"> — Crypto Services</span></span>
                       <span class="role-dates">Mar 2026 – Present</span>
-                      <span class="role-duration">1 mo</span>
+                      <span class="role-duration" id="current-role-duration"></span>
                     </div>
                     <div class="role-annotation">
                       <span class="role-annotation-glyph">↗</span>
-                      <span class="role-annotation-text">Domain expertise grown to architectural scale — the technical foundation others build on.</span>
+                      <span class="role-annotation-text">Lead software development, site reliability engineering (SRE), and architecture for the distributed systems behind Apple’s public key infrastructure (PKI), encryption &amp; signing, and secrets management.</span>
                     </div>
-                    <div class="exp-bullet" data-mode="both"><span class="exp-dash">—</span><span class="exp-text">Own the architectural direction of Apple's cryptographic infrastructure — PKI, encryption, code signing, and secrets management — setting the standards and multi-year roadmap that downstream engineering teams execute against</span></div>
+                    <div class="exp-bullet" data-mode="both"><span class="exp-dash">—</span><span class="exp-text">Set the technical roadmap, make architectural decisions, and lead design reviews. Write production code for both product features and infrastructure</span></div>
                   </div>
                 </div>
 
@@ -69,14 +69,11 @@ const updatedAt = 'April 2026';
                     </div>
                     <div class="role-annotation">
                       <span class="role-annotation-glyph">↑</span>
-                      <span class="role-annotation-text">Owned Apple's GRC Engineering function — grew two teams to 20 engineers over six years.</span>
+                      <span class="role-annotation-text">Advanced from senior software engineer to manager and grew Apple’s governance, risk, and compliance (GRC) team by hiring engineers at all levels.</span>
                     </div>
                     <div class="role-team-label">Infrastructure Data Platform</div>
-                    <div class="exp-bullet" data-mode="both"><span class="exp-dash">—</span><span class="exp-text">Owned IS&amp;T's GRC Engineering function — data platforms and access controls that security, compliance, and finance relied on for audit readiness, risk posture, and incident response</span></div>
-                    <div class="exp-bullet" data-mode="both"><span class="exp-dash">—</span><span class="exp-text">Built Apple's compliance scoping engine — correlating OSQuery telemetry, artifact ownership, DAST/SAST, and SG/ACL network graphs across 1.7M servers and petabytes of infrastructure signal to dynamically bound PCI and SOX audit scope</span></div>
-                    <div class="exp-bullet" data-mode="both"><span class="exp-dash">—</span><span class="exp-text">Shipped a PAM module as the change management gate on Apple's server fleet — blocking SSH access unless backed by an approved ServiceNow change ticket, layered with SELinux policies to enforce SOX access controls at the login boundary</span></div>
-                    <div class="exp-bullet" data-mode="both"><span class="exp-dash">—</span><span class="exp-text">Built MCP servers and AI chatbots for each platform service — enabling semantic search and natural-language discovery across compliance, asset, and audit data</span></div>
-                    <div class="exp-bullet" data-mode="leadership"><span class="exp-dash">—</span><span class="exp-text">Established Claude-powered code assist, PR review, and security checks as the team's default development workflow</span></div>
+                    <div class="exp-bullet" data-mode="both"><span class="exp-dash">—</span><span class="exp-text">Built a distributed platform to determine PCI and SOX audit scope across 1.7 million servers. It correlated petabytes of osquery telemetry and vulnerability data with asset ownership and network topology</span></div>
+                    <div class="exp-bullet" data-mode="both"><span class="exp-dash">—</span><span class="exp-text">Built MCP servers and AI chatbots for semantic search across compliance, asset, and audit data; established Claude-powered code assistance, PR review, and security checks as the team's default development workflow</span></div>
                     <div class="role-team-label">Business Planning</div>
                     <div class="exp-bullet" data-mode="leadership"><span class="exp-dash">—</span><span class="exp-text">Scaled the budget planning platform to 200+ finance stakeholders — supporting Apple's annual capex/opex planning cycles and TCO tracking across the technology portfolio</span></div>
                   </div>
@@ -102,7 +99,7 @@ const updatedAt = 'April 2026';
                       <span class="role-dates">Mar 2017 – Apr 2018</span>
                       <span class="role-duration">1 yr 1 mo</span>
                     </div>
-                    <div class="exp-bullet" data-mode="technical"><span class="exp-dash">—</span><span class="exp-text">Built the secure data pipeline for FaceID model training — handling high-volume biometric data under strict privacy controls and end-to-end integrity requirements</span></div>
+                    <div class="exp-bullet" data-mode="technical"><span class="exp-dash">—</span><span class="exp-text">Operated data pipelines for Face ID model training and validation. Turned raw sensor captures into searchable datasets for ML engineers and routed validation samples for annotation</span></div>
                     <div class="exp-bullet" data-mode="technical"><span class="exp-dash">—</span><span class="exp-text">Provisioned training infrastructure with Terraform and Ansible, and built Jenkins CI/CD pipelines to validate model drops before promotion to production</span></div>
                   </div>
                 </div>
@@ -219,7 +216,7 @@ const updatedAt = 'April 2026';
               <span class="skill-pill">PKI / X.509</span>
               <span class="skill-pill">HSM / PKCS#11</span>
               <span class="skill-pill">Key Management</span>
-              <span class="skill-pill">Code Signing</span>
+              <span class="skill-pill">Encryption &amp; Signing</span>
             </div>
           </div>
 
@@ -267,6 +264,7 @@ const updatedAt = 'April 2026';
             <div class="skills-group-label">Infrastructure &amp; Platform</div>
             <div class="skills-pills">
               <span class="skill-pill">Cloud Security (AWS / GCP / Azure)</span>
+              <span class="skill-pill">Distributed Systems</span>
               <span class="skill-pill">Data Pipelines</span>
               <span class="skill-pill">Terraform / Ansible</span>
               <span class="skill-pill">Enterprise Architecture</span>
@@ -282,22 +280,19 @@ const updatedAt = 'April 2026';
 
 <script>
 const DATA = [
-  /* 0 */ { nodes: [{ label: 'Domains', value: 'PKI · encryption · code signing · secrets' }, { label: 'Output', value: 'Standards & multi-year roadmap' }] },
-  /* 1 */ { nodes: [{ label: 'Function', value: 'GRC Engineering for IS&T' }, { label: 'Products', value: 'Infra catalog · access controls · audit data' }] },
-  /* 2 */ { nodes: [{ label: 'Signal', value: 'OSQuery · DAST/SAST vulns · SG/ACL graphs · artifact declarations' }, { label: 'Scale', value: '1.7M servers · petabytes of data' }, { label: 'Output', value: 'Dynamic PCI/SOX scope · VM requirements' }] },
-  /* 3 */ { nodes: [{ label: 'Mechanism', value: 'SSH gate · ServiceNow ticket check · SELinux' }, { label: 'Mandate', value: 'SOX change management at login boundary' }] },
-  /* 4 */ { nodes: [{ label: 'Interface', value: 'MCP servers · semantic chatbots' }, { label: 'Use case', value: 'Natural-language discovery over compliance data' }] },
-  /* 5 */ { nodes: [{ label: 'Tools', value: 'Claude · code assist · PR review · security checks' }, { label: 'Outcome', value: 'AI-forward dev culture established' }] },
-  /* 6 */ { nodes: [{ label: 'Users', value: '200+ finance stakeholders' }, { label: 'Scope', value: 'Capex · opex · TCO across portfolio' }] },
-  /* 7 */ { nodes: [{ label: 'System', value: 'PAM + SSH gate + ServiceNow ticket check' }, { label: 'Result', value: 'Critical SOX access control gap closed' }] },
-  /* 8 */ { nodes: [{ label: 'Constraint', value: 'Biometric data, strict privacy reqs' }, { label: 'Outcome', value: 'Secure model training pipeline' }] },
-  /* 9 */ { nodes: [{ label: 'IaC', value: 'Terraform · Ansible' }, { label: 'CI/CD', value: 'Jenkins model-drop validation pipeline' }] },
-  /* 10 */ { nodes: [{ label: 'Standard', value: 'DUKPT per-transaction key derivation' }, { label: 'Scope', value: 'Apple Retail POS fleet' }] },
-  /* 11 */ { nodes: [{ label: 'System', value: 'Apple Pay Payment Gateway' }, { label: 'Infra', value: 'Hardware Security Module fleet' }] },
-  /* 12 */ { nodes: [{ label: 'Team', value: 'Retail Engineering Red Team' }, { label: 'Method', value: 'Goal-based penetration testing' }] },
-  /* 13 */ { nodes: [{ label: 'Vertical', value: 'eBay Marketplaces' }, { label: 'Programs', value: 'Bug bounty · web app pentesting' }] },
-  /* 14 */ { nodes: [{ label: 'Framework', value: 'Raptor — eBay internal security layer' }, { label: 'Scope', value: 'XSS, CSRF, injection vulnerabilities' }] },
-  /* 15 */ { nodes: [{ label: 'Clients', value: 'Major financial institutions' }, { label: 'Deliverables', value: 'Pentest reports · security code reviews' }] },
+  /* 0 */ { nodes: [{ label: 'Distributed systems', value: 'PKI · encryption & signing · secrets management' }, { label: 'Team', value: 'Software development · SRE · architecture' }, { label: 'Scope', value: 'Service reliability · design reviews · production code' }] },
+  /* 1 */ { nodes: [{ label: 'Inputs', value: 'Telemetry · vulnerability scans · asset ownership · network topology' }, { label: 'Scale', value: 'Petabytes of data · 1.7 million servers' }, { label: 'Output', value: 'PCI and SOX audit scope' }] },
+  /* 2 */ { nodes: [{ label: 'Interface', value: 'MCP servers · semantic chatbots' }, { label: 'Use case', value: 'Natural-language discovery over compliance data' }, { label: 'Workflow', value: 'Claude · code assistance · PR review · security checks' }] },
+  /* 3 */ { nodes: [{ label: 'Users', value: '200+ finance stakeholders' }, { label: 'Scope', value: 'Capex · opex · TCO across portfolio' }] },
+  /* 4 */ { nodes: [{ label: 'System', value: 'PAM + SSH gate + ServiceNow ticket check' }, { label: 'Result', value: 'Critical SOX access control gap closed' }] },
+  /* 5 */ { nodes: [{ label: 'Input', value: 'Raw sensor captures' }, { label: 'Training', value: 'Searchable datasets for ML engineers' }, { label: 'Validation', value: 'Samples sent for annotation' }] },
+  /* 6 */ { nodes: [{ label: 'IaC', value: 'Terraform · Ansible' }, { label: 'CI/CD', value: 'Jenkins model-drop validation pipeline' }] },
+  /* 7 */ { nodes: [{ label: 'Standard', value: 'DUKPT per-transaction key derivation' }, { label: 'Scope', value: 'Apple Retail POS fleet' }] },
+  /* 8 */ { nodes: [{ label: 'System', value: 'Apple Pay Payment Gateway' }, { label: 'Infra', value: 'Hardware Security Module fleet' }] },
+  /* 9 */ { nodes: [{ label: 'Team', value: 'Retail Engineering Red Team' }, { label: 'Method', value: 'Goal-based penetration testing' }] },
+  /* 10 */ { nodes: [{ label: 'Vertical', value: 'eBay Marketplaces' }, { label: 'Programs', value: 'Bug bounty · web app pentesting' }] },
+  /* 11 */ { nodes: [{ label: 'Framework', value: 'Raptor — eBay internal security layer' }, { label: 'Scope', value: 'XSS, CSRF, injection vulnerabilities' }] },
+  /* 12 */ { nodes: [{ label: 'Clients', value: 'Major financial institutions' }, { label: 'Deliverables', value: 'Pentest reports · security code reviews' }] },
 ];
 
 // Dynamic Apple tenure
@@ -310,22 +305,28 @@ const DATA = [
   const label = mos === 0 ? `${yrs} yrs` : `${yrs} yrs ${mos} mo${mos > 1 ? 's' : ''}`;
   const el = document.getElementById('apple-tenure-resume');
   if (el) el.textContent = label;
+
+  const roleStart = new Date(2026, 2, 1); // March 2026
+  const roleMonths = Math.max(0, (now.getFullYear() - roleStart.getFullYear()) * 12 + (now.getMonth() - roleStart.getMonth()));
+  const roleYears = Math.floor(roleMonths / 12);
+  const remainingMonths = roleMonths % 12;
+  const parts = [];
+  if (roleYears > 0) parts.push(`${roleYears} yr${roleYears === 1 ? '' : 's'}`);
+  if (remainingMonths > 0 || roleYears === 0) parts.push(`${remainingMonths} mo${remainingMonths === 1 ? '' : 's'}`);
+  const roleDuration = document.getElementById('current-role-duration');
+  if (roleDuration) roleDuration.textContent = parts.join(' ');
 })();
 
 const wrap  = document.querySelector<HTMLElement>('.experience-wrap')!;
 const svg   = document.getElementById('curvesSvg') as unknown as SVGSVGElement;
 const panel = document.getElementById('detailPanel') as HTMLElement;
 
-const wrapLeft  = wrap.getBoundingClientRect().left;
-const BULLETS_W = document.querySelector('.exp-bullet')!.getBoundingClientRect().right - wrapLeft + 8;
-const CURVE_GAP  = 52;
-const PANEL_LEFT = BULLETS_W + CURVE_GAP;
-const PANEL_W    = 260;
-const NODE_H     = 42;
-const LABEL_HALF = 5;
-const MAX_NODES  = 3;
+const CURVE_GAP = 52;
+const PANEL_W = 260;
+const MAX_NODES = 3;
+let activeBullet: Element | null = null;
+let activeData: typeof DATA[0] | null = null;
 
-panel.style.left  = PANEL_LEFT + 'px';
 panel.style.width = PANEL_W + 'px';
 
 const slots = Array.from({ length: MAX_NODES }, () => {
@@ -337,65 +338,67 @@ const slots = Array.from({ length: MAX_NODES }, () => {
 });
 
 function show(bullet: Element, data: typeof DATA[0]) {
-  const n      = data.nodes.length;
-  const panelH = n * NODE_H;
-  const wrapH  = wrap.offsetHeight;
-
-  const wrapRect   = wrap.getBoundingClientRect();
+  activeBullet = bullet;
+  activeData = data;
+  const wrapRect = wrap.getBoundingClientRect();
   const bulletRect = bullet.getBoundingClientRect();
-  const originY    = bulletRect.top - wrapRect.top + bulletRect.height / 2;
+  const bulletsRight = bulletRect.right - wrapRect.left + 8;
+  const panelLeft = bulletsRight + CURVE_GAP;
 
-  const panelTop = Math.min(Math.max(originY - panelH / 2, 0), wrapH - panelH);
-  panel.style.top     = panelTop + 'px';
-  panel.style.height  = panelH + 'px';
+  // Only reveal the side panel when it fits inside the content column.
+  if (window.matchMedia('(max-width: 720px)').matches || panelLeft + PANEL_W > wrapRect.width) {
+    panel.style.display = 'none';
+    svg.innerHTML = '';
+    return;
+  }
+
+  panel.style.left = panelLeft + 'px';
   panel.style.display = 'block';
+  panel.style.height = 'auto';
+  slots.forEach((slot, i) => {
+    const node = data.nodes[i];
+    slot.style.display = node ? 'flex' : 'none';
+    if (!node) return;
+    slot.querySelector('.pn-label')!.textContent = node.label;
+    slot.querySelector('.pn-value')!.textContent = node.value;
+    slot.style.transform = 'translateX(-4px)';
+    slot.style.opacity = '0';
+    slot.style.transitionDelay = (0.17 + i * 0.08) + 's';
+  });
 
-  (svg as any).setAttribute('width',  wrap.offsetWidth);
-  (svg as any).setAttribute('height', wrapH);
-  (svg as any).innerHTML = '';
-
-  const cpx     = BULLETS_W + CURVE_GAP * 0.6;
-  const svgEndX = PANEL_LEFT;
+  const panelH = panel.offsetHeight;
+  const wrapH = wrap.offsetHeight;
+  const originY = bulletRect.top - wrapRect.top + bulletRect.height / 2;
+  const panelTop = Math.max(0, Math.min(originY - panelH / 2, wrapH - panelH));
+  panel.style.top = panelTop + 'px';
+  svg.setAttribute('width', String(wrap.offsetWidth));
+  svg.setAttribute('height', String(wrapH));
+  svg.innerHTML = '';
 
   data.nodes.forEach((_node, i) => {
-    const nodeY = panelTop + panelH / (2 * n) + i * (panelH / n);
-
+    const nodeY = panelTop + slots[i].offsetTop + slots[i].offsetHeight / 2;
+    const cpx = bulletsRight + CURVE_GAP * 0.6;
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', `M ${BULLETS_W} ${originY} C ${cpx} ${originY} ${cpx} ${nodeY} ${svgEndX} ${nodeY}`);
+    path.setAttribute('d', `M ${bulletsRight} ${originY} C ${cpx} ${originY} ${cpx} ${nodeY} ${panelLeft} ${nodeY}`);
     path.setAttribute('pathLength', '1');
     path.classList.add('c-path');
     path.style.transitionDelay = (0.03 + i * 0.08) + 's';
-    (svg as any).appendChild(path);
+    svg.appendChild(path);
 
     const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    dot.setAttribute('cx', String(svgEndX));
+    dot.setAttribute('cx', String(panelLeft));
     dot.setAttribute('cy', String(nodeY));
     dot.setAttribute('r', '2');
     dot.classList.add('c-dot');
     dot.style.transitionDelay = (0.2 + i * 0.08) + 's';
-    (svg as any).appendChild(dot);
-  });
-
-  slots.forEach((slot, i) => {
-    if (i < n) {
-      slot.querySelector('.pn-label')!.textContent = data.nodes[i].label;
-      slot.querySelector('.pn-value')!.textContent = data.nodes[i].value;
-      const slotY = panelH / (2 * n) + i * (panelH / n);
-      slot.style.top             = (slotY - LABEL_HALF) + 'px';
-      slot.style.transform       = 'translateX(-4px)';
-      slot.style.opacity         = '0';
-      slot.style.display         = 'flex';
-      slot.style.transitionDelay = (0.17 + i * 0.08) + 's';
-    } else {
-      slot.style.display = 'none';
-    }
+    svg.appendChild(dot);
   });
 
   requestAnimationFrame(() => requestAnimationFrame(() => {
     (svg as any).querySelectorAll('.c-path').forEach((p: HTMLElement) => { p.style.strokeDashoffset = '0'; });
     (svg as any).querySelectorAll('.c-dot').forEach((d: HTMLElement) => { d.style.opacity = '1'; });
     slots.forEach((slot, i) => {
-      if (i < n) {
+      if (i < data.nodes.length) {
         slot.style.opacity   = '1';
         slot.style.transform = 'translateX(0)';
       }
@@ -404,6 +407,8 @@ function show(bullet: Element, data: typeof DATA[0]) {
 }
 
 function hide() {
+  activeBullet = null;
+  activeData = null;
   panel.style.display = 'none';
   (svg as any).innerHTML = '';
 }
@@ -419,14 +424,12 @@ document.querySelectorAll<HTMLButtonElement>('.seg-btn').forEach(btn => {
   });
 });
 
-const isMobile = window.matchMedia('(max-width: 720px)').matches;
+new ResizeObserver(() => {
+  if (activeBullet && activeData) show(activeBullet, activeData);
+}).observe(wrap);
 
 document.querySelectorAll('.exp-bullet').forEach((bullet, i) => {
-  if (isMobile) {
-    bullet.addEventListener('click', () => bullet.classList.toggle('tapped'));
-  } else {
-    bullet.addEventListener('mouseenter', () => show(bullet, DATA[i]));
-    bullet.addEventListener('mouseleave', hide);
-  }
+  bullet.addEventListener('mouseenter', () => show(bullet, DATA[i]));
+  bullet.addEventListener('mouseleave', hide);
 });
 </script>
