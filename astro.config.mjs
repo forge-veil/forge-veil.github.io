@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { loadEnv } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
@@ -11,7 +12,24 @@ import rehypeExternalLinks from 'rehype-external-links';
 export default defineConfig({
   site: 'https://vatsalbakshi.com',
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      {
+        name: 'local-resume-preview',
+        apply: 'serve',
+        configureServer(server) {
+          // Preview a private draft at the normal PDF URL without copying it into public/.
+          const { RESUME_PREVIEW_PDF } = loadEnv(server.config.mode, server.config.envDir, 'RESUME_');
+          if (!RESUME_PREVIEW_PDF) return;
+          server.middlewares.use((req, _res, next) => {
+            if (req.url?.split('?')[0] === '/vatsal-bakshi-resume.pdf') {
+              req.url = RESUME_PREVIEW_PDF;
+            }
+            next();
+          });
+        },
+      },
+    ],
     build: {
       modulePreload: {
         polyfill: true,

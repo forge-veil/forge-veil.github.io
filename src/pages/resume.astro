@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Sidebar from '../components/Sidebar.astro';
 
 const updatedAt = 'December 2026';
+const previewPdf = Boolean(import.meta.env.DEV && import.meta.env.RESUME_PREVIEW_PDF);
 ---
 
 <BaseLayout title="Resume — Vatsal Bakshi" description="Work experience, education, and skills.">
@@ -15,7 +16,9 @@ const updatedAt = 'December 2026';
         <div class="resume-topbar">
           <a href="/" class="article-back">← Home</a>
           <div class="resume-topbar-right">
-            <a href="/vatsal-bakshi-resume.pdf" download class="resume-download">↓ Resume PDF</a>
+            <a href="/vatsal-bakshi-resume.pdf" download={!previewPdf} class="resume-download">
+              {previewPdf ? 'View Resume PDF' : '↓ Resume PDF'}
+            </a>
             <span class="resume-updated">Updated {updatedAt}</span>
           </div>
         </div>
