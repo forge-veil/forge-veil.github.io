@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import HolidayDecorations from '../components/HolidayDecorations.astro';
 import 'katex/dist/katex.min.css';
 
 interface Props {
@@ -78,6 +79,7 @@ const {
   </head>
   <body>
     <slot />
+    <HolidayDecorations snowfall={ogType !== 'article'} />
     <footer class="fixed bottom-2 left-3 text-xs text-neutral-400 select-none font-[Geist,sans-serif]">
       v{import.meta.env.VITE_APP_VERSION ?? 'dev'}
     </footer>
