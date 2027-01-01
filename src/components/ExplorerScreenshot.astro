@@ -1,0 +1,40 @@
+---
+interface Props {
+  name: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption: string;
+}
+const { name, alt, width, height, caption } = Astro.props;
+const src = `/https/${name}.webp`;
+---
+
+<div class:list={['walkthrough', { portrait: height > width }]}>
+  <div><slot /></div>
+  <figure style={`--ratio: ${width / height}`}>
+    <a href={src} target="_blank" rel="noopener" title="Open full-size screenshot">
+      <img {src} {alt} {width} {height} loading="lazy" decoding="async" />
+      <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
+      </svg>
+    </a>
+    <figcaption>{caption}</figcaption>
+  </figure>
+</div>
+
+<style>
+  .walkthrough { clear: both; display: grid; align-items: center; gap: 18px; margin-bottom: 32px; }
+  .walkthrough > div :global(p:last-child) { margin-bottom: 0; }
+  figure { width: min(100%, calc(410px * var(--ratio))); margin: 0 auto; }
+  a { display: block; position: relative; cursor: zoom-in; }
+  img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--color-border); }
+  svg { position: absolute; right: 6px; bottom: 6px; width: 25px; padding: 4px; border-radius: 6px; color: white; background: #283752cf; }
+  figcaption { margin-top: 9px; font: 13px/1.45 var(--font-sans); color: var(--color-ink-3); }
+  @media (min-width: 1080px) {
+    .walkthrough { grid-template-columns: 1fr 46%; gap: 30px; }
+    .portrait { grid-template-columns: 1fr 310px; }
+    figure { width: 100%; }
+    .portrait figure { max-width: calc(350px * var(--ratio)); }
+  }
+</style>

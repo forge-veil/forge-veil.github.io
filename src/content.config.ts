@@ -49,6 +49,7 @@ export const collections = {
       // Optional keyword-focused title for the <title>/OG tags; the visible H1 still uses `title`.
       seoTitle: z.string().optional(),
       description: z.string(),
+      disclaimer: z.string().optional(),
       topic: z.enum(TOPICS.map((t) => t.slug) as [TopicSlug, ...TopicSlug[]]),
       series: z
         .object({

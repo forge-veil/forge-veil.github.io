@@ -1,0 +1,247 @@
+---
+title: "Everyone’s Suddenly Talking About Encryption. What’s Actually Changing?"
+description: "Amid the headlines about P-256 and post-quantum cryptography, Protocol Explorer and CT Explorer reveal how a browser establishes a private connection and decides whom to trust."
+topic: security
+disclaimer: "These views are my own."
+postLayout: longform
+tags: [security, tls, https, p-256, post-quantum-cryptography, certificate-transparency]
+publishedAt: 2026-12-31
+published: true
+---
+
+import ExplorerScreenshot from '../../components/ExplorerScreenshot.astro';
+import AliceBobMallory from '../../components/AliceBobMallory.astro';
+import TlsAside from '../../components/TlsAside.astro';
+
+December's encryption news cycle has been chaotic and hard to follow. Between the rumors and the speculation, I wouldn't blame anyone for suffering from serious whiplash. The frontier AI labs have been particularly good at keeping things cryptic. Turns out IPOs and cryptic news cycles are profitable business. 
+
+Let's recap. All of this happened in three days:
+
+- **December 2** — [The NSA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) reiterated its guidance on moving to post-quantum cryptography (PQC).
+- **December 3** — [NIST](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) asked everyone to pick up the pace and reaffirmed its confidence in its PQC standards.
+- **December 3** — [Chrome](https://blog.google/security/keeping-https-connections-safe-in-chrome/) announced plans to stop trusting public certificate authorities that use P-256 signing keys starting March 15, 2027.
+- **December 4** — [Microsoft Edge](https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/) announced the same deadline.
+
+Somewhere along the way, “Did an AI lab break P-256?” lost its question mark. Without a clear disclosure or guidance but just a "Trust us bro". 
+
+So what does any of this mean for the average Joe trying to go about his life online? Does he need to do anything? Is a working knowledge of public key infrastructure and encryption now a prerequisite for checking his bank balance?
+
+Thankfully, no. But since Joe's bank is going to do quite a bit of cryptography on his behalf, let's see what he's getting for those monthly account maintenance fees.
+
+## Alice, Bob and an uninvited lunch guest
+
+Let's start with first principles. Anyone who's read anything about cryptography has probably met Alice, Bob and Mallory. If you haven't, here's the ELI5 version.
+
+If you'd rather skip the refresher, jump to [The P-256 Curve Saga](#the-p-256-curve-saga). Or head straight for the shameless plug about the two tools I built over the holidays to [inspect TLS connections](#protocol-explorer-inside-the-handshake) and [visualize Certificate Transparency logs](#ct-explorer-who-signed-what).
+
+<AliceBobMallory>
+
+Alice wants to ask Bob to lunch. Mallory can see everything they send each other and has a habit of inviting herself. Fortunately, Alice and Bob happen to own identical copies of a secret key. Alice encrypts the invitation with her copy, Bob decrypts it with his, and Mallory gets gibberish. That's *symmetric encryption*. With a scheme like AES-GCM, Bob can also tell if someone has fiddled with the invitation.
+
+The entire problem is hiding in “happen to own.”
+
+</AliceBobMallory>
+
+<AliceBobMallory scene="delivery">
+
+Where did Bob get his copy? If Alice sent it over the same channel five minutes earlier, Mallory has everything she needs to decrypt the invitation. Encrypting the key would be a lovely idea. But with which key? This is called the "[first key problem](https://en.wikipedia.org/wiki/Key_distribution)". No, it's not [turtles all the way down](https://en.wikipedia.org/wiki/Turtles_all_the_way_down).
+
+Alice and Bob could sort this out in person, presumably over lunch. That solution scales rather poorly to the internet.
+
+</AliceBobMallory>
+
+In the 1970s, some very clever people asked a question that sounds like a terrible idea at first. What if Alice had two keys and published one of them in the phone book?
+
+That was the big idea behind **public-key cryptography**. For the benefit of anyone born after the phone book, it was a public directory that got delivered to your house whether you wanted it or not.
+
+The math takes advantage of operations that are easy to do in one direction and difficult to undo. Take two large primes and multiply them. Easy enough. Start with just the product and ask which two primes went into it. That's the *integer factorization problem*, and it's central to RSA.
+
+RSA also illustrates a related idea called a [trapdoor function](https://en.wikipedia.org/wiki/Trapdoor_function). Anyone can perform the public operation. A special piece of private information makes the reverse operation easy for its owner. Think of a mail slot. Anyone can drop a letter through it. Only the person with the key can open the box.
+
+<AliceBobMallory scene="agreement">
+
+**Diffie–Hellman key agreement** takes a different route. The related one-way problem here is called the *discrete logarithm problem* (DLP). The clever bit is that nobody has to put a secret in the mail to begin with.
+
+Alice and Bob each generate a private key and a corresponding public value. Alice combines her private key with Bob's public value. Bob does the reverse. Both arrive at the same secret without either of them sending it.
+
+</AliceBobMallory>
+
+<AliceBobMallory scene="impostor">
+
+Back to the phone book. Who put Bob's name next to that key?
+
+If Mallory can also intercept and replace messages, she can introduce herself to Alice as Bob, and to Bob as Alice. Now there are two private conversations. Mallory is in both of them.
+
+</AliceBobMallory>
+
+## Enter PKI
+
+Public-key cryptography gave Alice and Bob a way to agree on a secret. They still need a way to trust the directory. That's the job of **public key infrastructure (PKI)**. For a lunch party of two, the entire infrastructure consists of a mutual friend named **Clara Anderson**.
+
+*I have a bone to pick with the authors of cryptography textbooks. Alice and Bob have been corresponding since 1978. Even the person snooping on them gets a name. But the one person who can actually vouch for them? “A trusted third party.” **Clara Anderson. C.A. Certificate Authority.** It was right there. Academics, do better. Keep up with the times. :D*
+
+<AliceBobMallory scene="trust">
+
+Clara knows Alice and Bob personally, and they each already have a genuine copy of her public signing key.
+
+Clara checks each friend's identity and signs a little digital introduction: “This public key belongs to Bob.” She does the same for Alice. Those signed introductions are *certificates*. The keys on them are for verifying signatures, separate from the temporary keys Alice and Bob use to agree on a secret.
+
+Mallory can photocopy Bob's certificate all day. Alice still expects Bob to sign the details of this particular exchange with his private key. Clara's signature tells Alice which key belongs to Bob. Bob's signature tells her he's taking part in this conversation. Alice returns the favor.
+
+That's the job of a **certificate authority (CA)**. Clara can now go back to whatever she was doing before two grown adults needed her help arranging lunch.
+
+</AliceBobMallory>
+
+## What happens before the login page?
+
+Back to Joe. His bank sent him a debit card, a PIN in a separate envelope and, presumably, several offers for a credit card he didn't ask for. At no point did it send his browser a secret key. He could buy a new laptop this afternoon, type in the bank's address and expect the whole thing to work.
+
+<TlsAside scene="exchange">Both sides arrive at the same secret. Neither sends it over the wire.</TlsAside>
+
+For a typical HTTPS connection over TCP, the browser looks up the bank's domain name using DNS, gets an IP address and opens a connection. Then comes the TLS handshake. The browser offers a list of methods it supports, along with temporary public values. The server picks a compatible method and replies. One option is **Elliptic Curve Diffie–Hellman (ECDH)**, the elliptic-curve version of what Alice and Bob just did. TLS derives separate encryption keys for each direction.
+
+<TlsAside scene="identity">Encryption alone can’t tell Joe who’s on the other end.</TlsAside>
+
+Who plays Clara? On the public web, a CA checks control of the bank's domain and signs a certificate binding **the domain name to a public key**. Another authority may have signed the first authority's certificate. This would be a spectacularly unhelpful arrangement if it went on forever.
+
+It stops at a *root certificate* the browser or operating system already trusts. That's what Clara's little operation looks like at internet scale.
+
+There's one difference from lunch. Alice and Bob both presented certificates. In a typical visit to the bank, only the server does. During a full TLS 1.3 handshake, the browser checks the domain name, validity dates and chain of signatures. It also verifies the server's signature over the handshake so far. Both sides confirm that they agree on how the handshake went, and the browser sends its first encrypted HTTP request.
+
+At this point Joe's browser has authenticated the bank's server. The bank still has no idea whether it's Joe. Hence the login page.
+
+## The P-256 Curve Saga
+
+<TlsAside scene="curve">One curve, two jobs. Each uses its own key pair.</TlsAside>
+
+So where does **P-256** come into this? It's one of the elliptic curves ECDH can use to establish a secret. It can also be used with **ECDSA**, a digital signature algorithm, to sign a certificate or a handshake. Same curve, different keys, very different jobs. “Does this website use P-256?” turns out to be an excellent question to follow up with “For what?”
+
+The 256 in P-256 describes the size of the underlying mathematical field. [NIST's key management guidance](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final) has long placed curves of that size in the **128-bit classical security** category. That figure was already part of the standard before December's news. Security strength is logarithmic: each bit represents a factor of two. Even a small downward revision would matter. Here's where the word *broken* gets tricky. A security claim can fail even when a practical attack remains out of reach. And the distinction between key size and security strength predates the current headlines. John Pollard published his rho method for discrete logarithms in 1978, long before P-256 was standardized. Pollard's rho is the reason why a 256-bit curve provides 128-bit security. Those pesky collisions. 
+
+The fine print is the word *classical*. Both of P-256's day jobs rely on a useful asymmetry. The so-called "trapdoor" problem that DLPs encode. It's easy to go one way but not the other. Going the other way is the **elliptic curve discrete logarithm problem** (ECDLP), and both jobs depend on that being impractical. Other wise the bear escapes. 
+
+Enter quantum computers as a concept. In 1994, Peter Shor showed that a sufficiently powerful quantum computer could solve discrete logarithm problems efficiently. The algorithm has been around for over three decades. The computer is the bit we're still waiting for. There's no public demonstration of a quantum computer recovering a P-256 private key this way. 
+
+So what about the much-discussed AI and quantum double whammy? The quantum concern predates the current crop of AI labs, and their IPOs, by decades. The December reports raised a separate question about what AI might help researchers discover on conventional computers. Neither is evidence that P-256 has already fallen, by sensational or Joe's bank account will be drained tomorrow standards. But it's better to be cautious than sorry. 
+
+For key exchange, there's a reason to move early. Someone can record encrypted traffic today and keep it for decades, betting that the technology to read it will eventually catch up. That's called **Harvest Now, Decrypt Later**. A browser update in 2035 can't go back and protect a medical record sent in 2026.
+
+## Protocol Explorer: inside the handshake
+
+Now, the internet is hardly suffering from a shortage of [TLS explainers](https://tls13.xargs.org/). Many do a much better job of walking through the handshake than I just did. What I wanted to know was how much of this transition had already happened on the sites I use every day, preferably without having to Wireshark my way through each one.
+
+Time for a shameless plug. I had some time on my hands over the holiday break, and AI helped me squeeze in what would otherwise have taken dozens of hours (yes, the irony is not lost on me). I built [**Protocol Explorer**](https://protocol-explorer.app/) to follow a connection down to the bytes and [**CT Explorer**](https://ct-explorer.app/) to trace a certificate back to the public logs that recorded it. Go check out the latest warez. 
+
+
+<ExplorerScreenshot name="tls" width={2360} height={1600} alt="Protocol Explorer showing the TLS 1.3 handshake for example.com, with the server name selected in ClientHello and its bytes highlighted."
+  caption="The session bar shows the negotiated key exchange and cipher. The screenshots come from local runs of both explorers. Hosted lookups may reach a different server.">
+
+Let's give Joe and his bank a break. Type `example.com` into [Protocol Explorer](https://protocol-explorer.app/). The **Journey** timeline breaks out the DNS lookup, the TCP connection and the TLS handshake. The explorer makes its own connection and stops just before asking for the page. It has no idea what else is open in your browser. You're welcome.
+
+Open **TLS** and select `server_name` in `ClientHello`. Those highlighted bytes on the right spell out `example.com`. Now compare `ClientHello` with `ServerHello`. The first tells you what the client offered. The second tells you what the server picked. There's a difference between seeing something on the menu and ordering it.
+
+</ExplorerScreenshot>
+
+<ExplorerScreenshot name="hybrid" width={984} height={1392} alt="The key exchange panel shows X25519 and ML-KEM-768 contributing separate secrets that the client and server combine."
+  caption="The Key exchange panel shows how the two methods contribute to the same connection.">
+
+In this case the server picked **X25519 + ML-KEM-768**. Click **Key exchange** to see what each half contributes.
+
+X25519 is the Diffie–Hellman exchange from a few paragraphs ago, using a different curve called Curve25519. ML-KEM-768 is the post-quantum half. The client sends a temporary public key. The server uses it to produce a second secret and a message that lets the client recover that secret with its private key. TLS combines the two contributions to derive the keys. Our old friend **AES-128-GCM** still does the actual data encryption.
+
+</ExplorerScreenshot>
+
+<ExplorerScreenshot name="trust" width={1960} height={1364} alt="Trust path from example.com through Cloudflare TLS Issuing ECC CA 3 and SSL.com TLS Transit ECC CA R2 to the SSL.com root."
+  caption="The SSL.com root came from the client's trust store. The browser tabs compare paths against different sets of trusted roots. A valid path alone doesn't guarantee a browser will accept the site.">
+
+The **Hybrid PQ** label describes that key exchange. The signatures tell a different story. P-256 was absent from the negotiated exchange, yet it appeared twice in the certificate chain.
+
+In Protocol Explorer, **Certificates → Trust paths** shows how the client verified the chain. Starting with `example.com` at the bottom, each step up answers the question, *Who signed this certificate?* The path ends at a root the client already trusts.
+
+</ExplorerScreenshot>
+
+## Protocol Explorer: revocation checks
+
+Suppose Bob calls Clara the morning after lunch. Mallory has a copy of his private key. His certificate doesn't expire until February. Would everyone mind pretending it's February?
+
+Clara can **revoke** the certificate. Her signature still checks out, which is precisely why Alice needs a way to find out that Clara has withdrawn her endorsement.
+
+<ExplorerScreenshot name="revocation" width={1920} height={1332} alt="Protocol Explorer’s Revocation tab for example.com showing a stapled OCSP response and the Check OCSP and View CRL buttons."
+  caption="The server sent a 342-byte status response along with its certificate. Attaching it to the handshake is called OCSP stapling.">
+
+In [Protocol Explorer](https://protocol-explorer.app/), open **Certificates → Certificate**, select `example.com` at the bottom of the chain and click **Revocation**.
+
+The **Online Certificate Status Protocol (OCSP)** lets you ask about one certificate at a time. Here the server came prepared with an answer: **Reported good · unverified**. That last word matters. The explorer read the response but didn't verify its signature.
+
+Click **Check OCSP** to ask the responder directly. That sends it the certificate's serial number and information identifying the issuer.
+
+</ExplorerScreenshot>
+
+<ExplorerScreenshot name="crl" width={1920} height={1332} alt="Protocol Explorer showing a signed certificate revocation list with 620 entries and the result Not on this list for example.com."
+  caption="The list includes serial numbers, revocation dates and reasons. The first few certificates were superseded. Mallory can stand down.">
+
+Or click **View CRL** to download a signed **certificate revocation list**. Instead of asking about Bob by name, Alice gets the list and does the looking up herself.
+
+This one had 620 entries. Click **This certificate** to look for the serial number of the `example.com` certificate. The result was **Not on this list**. A delightfully literal answer. Other lists may apply, and the issuer can publish an update. **Check details** shows when the next one is due.
+
+</ExplorerScreenshot>
+
+## CT Explorer: who signed what?
+
+<ExplorerScreenshot name="authority" width={1952} height={1368} alt="CT Explorer with Cloudflare TLS Issuing ECC CA 3 selected. Key and signature shows an ECDSA P-256 public key and an ECDSA-SHA384 signature."
+  caption="Cloudflare TLS Issuing ECC CA 3 has a P-256 public key. The SHA384 below it identifies the hash its parent used to sign this certificate.">
+
+Back to those two P-256 keys. Look up `example.com` in [CT Explorer](https://ct-explorer.app/) under **Locate → Website**. The **Certificate** button opens a drawer. Under **Details**, selecting a row and expanding **Key and signature** reveals the public key for that certificate.
+
+Click the bottom row, then the one immediately above it. Both showed **ECDSA · P-256** in this capture. The website signed this particular conversation. That's `CertificateVerify` back in Protocol Explorer. The issuing authority signed the website's certificate weeks earlier. Nobody at the CA had to get out of bed to approve Joe's balance inquiry.
+
+</ExplorerScreenshot>
+
+<TlsAside scene="deadline">The issuer’s certificate has eight years left on paper. Chrome has other plans.</TlsAside>
+
+Starting March 15, 2027, [Chrome plans to stop trusting P-256 **certificate authority** keys](https://blog.google/security/keeping-https-connections-safe-in-chrome/) in chains leading to a root in the Chrome Root Store. The rule covers the second key. It doesn't impose the same restriction on the website's own key or on locally trusted private roots.
+
+The `example.com` certificate was due to expire on February 22, 2027, three weeks before the deadline. Its issuer's certificate carried a 2035 expiration date. Even an on-time renewal through that same issuer would leave the site with a problem in March.
+
+That distinction explains two seemingly contradictory numbers in [Cloudflare's December update](https://blog.cloudflare.com/pq-your-domain/). More than 70% of the browser traffic reaching its network already used post-quantum encryption. Yet Cloudflare was preparing to replace more than 100 million certificates. It plans to move affected authorities to P-384, another classical curve. The key exchange can stay exactly as it was.
+
+## Who watches the certificate authorities?
+
+<TlsAside scene="log">The log records both certificates. The bank knows it requested only one.</TlsAside>
+
+There's an uncomfortable little detail in that chain of trust. Joe's bank may have picked a particular CA. Joe's browser trusts quite a few others. What if one of *those* authorities mistakenly issued Mallory a certificate for the bank's domain? The signatures could all check out. The bank could inspect its own servers every morning and never see it.
+
+That blind spot led to [Certificate Transparency](https://certificate.transparency.dev/), the CT in CT Explorer. Certificate authorities submit entries to public, append-only logs. Independent operators maintain the logs. Browsers such as [Chrome require evidence of logging](https://googlechrome.github.io/CertificateTransparency/ct_policy.html) for publicly trusted certificates. Domain owners and monitoring services can watch for unexpected issuance, regardless of which authority signed the certificate.
+
+<ExplorerScreenshot name="sct" width={1960} height={1364} alt="Four verified signed certificate timestamps. DigiCert and Sectigo are marked Certificate, and two Google entries are marked TLS."
+  caption="DigiCert and Sectigo timestamps came embedded in the certificate. Two Google timestamps arrived separately during the TLS handshake.">
+
+The two explorers show different stages of that process. In Protocol Explorer, **Certificates → SCTs** shows four *signed certificate timestamps*. Each is a log's signed promise to include an entry within a specified period.
+
+</ExplorerScreenshot>
+
+<ExplorerScreenshot name="locate" width={1120} height={1188} alt="CT Explorer verifies inclusion in DigiCert Sphinx2027h1 and Sectigo Tiger2027h1 for example.com, with timestamps 23 milliseconds apart."
+  caption="DigiCert and Sectigo signed 23 milliseconds apart. Both logs included the precertificate, the preliminary version submitted before the issuer embedded the timestamps.">
+
+Close the certificate drawer in CT Explorer and look at **Certificate sightings**. Two results. Before anyone files a bug, look at the small labels in the previous screenshot. Only two promises came embedded in the certificate. The other two came along for the ride during the TLS handshake. CT Explorer followed the embedded promises to see whether the logs kept them.
+
+</ExplorerScreenshot>
+
+<ExplorerScreenshot name="tree" width={2360} height={1600} alt="CT Explorer shows the example.com entry selected in DigiCert's Sphinx log and the first of 31 merges in its Merkle inclusion proof."
+  caption="The first step pairs the selected entry with its neighbor. Each subsequent step covers a larger branch of the tree.">
+
+**View proof → Follow the proof** shows how CT Explorer checked entry 666,782,672 in DigiCert's log. The log groups entries into a Merkle tree. Each branch has a short fingerprint, or hash, calculated from its two children. The root represents the entire tree at a particular moment.
+
+With one neighboring hash per step, CT Explorer reconstructed the root in **31 steps** and matched it to the root DigiCert signed. That proves the entry was in that version of the log.
+
+</ExplorerScreenshot>
+
+The bank still has to answer one question: *Did anyone here request that certificate?* A valid proof for an unexpected certificate is exactly the evidence worth investigating. CT makes a mistake visible even when the signatures all check out.
+
+## So what changes for Joe?
+
+If you run a website, try this before and after the next certificate renewal. Note the key exchange in [Protocol Explorer](https://protocol-explorer.app/), then check the site's key and its issuer's key in [CT Explorer](https://ct-explorer.app/). The **History** tab compares the issuances it knows about for that name. Both P-256 keys could disappear while **Hybrid PQ** stays exactly where it was.
+
+And Joe? He should keep his browser and operating system up to date and take certificate warnings seriously. His bank, its hosting provider, the certificate authorities and the browser vendors have some work to do.
+
+Joe can check his balance. Whether he should, this soon after the holidays, is between him and his bank.

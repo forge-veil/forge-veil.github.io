@@ -1,0 +1,110 @@
+---
+import Mallory from './Mallory.astro';
+
+interface Props {
+  scene: 'exchange' | 'identity' | 'curve' | 'deadline' | 'log';
+}
+const { scene } = Astro.props;
+---
+
+<figure>
+  {scene === 'exchange' && (
+    <svg viewBox="0 0 260 122" aria-hidden="true">
+      <circle cx="34" cy="38" r="28" fill="#dceafa"/>
+      <rect x="16" y="24" width="36" height="26" rx="4" fill="white" stroke="#283752" stroke-width="2"/>
+      <path d="M16 32h36M22 28h1m3 0h1" class="line"/>
+      <circle cx="226" cy="38" r="28" fill="#cef2e5"/>
+      <path d="M208 33l18-12 18 12zM208 51h36M212 47h28m-25-11v9m7-9v9m8-9v9m7-9v9" class="line"/>
+      <text x="130" y="22">Public values</text>
+      <path d="M72 34h116l-5-5m5 5-5 5M188 48H72l5-5m-5 5 5 5" class="line"/>
+      <text x="34" y="85">Browser</text><text x="226" y="85">Bank</text>
+      {[34, 226].map(x => (
+        <g transform={`translate(${x} 106)`}>
+          <circle r="13" fill="#ffde80"/>
+          <g stroke="#704200" stroke-width="2" fill="none" transform="rotate(-45)">
+            <circle cx="-5" r="3.5"/><path d="M-2 0H9M7 0v4M3 0v3"/>
+          </g>
+        </g>
+      ))}
+      <text x="130" y="110" font-weight="600">Same secret</text>
+    </svg>
+  )}
+  {scene === 'identity' && (
+    <div class="impostor">
+      <div class="speech">“Hi, it’s the bank.”</div>
+      <Mallory />
+      <div class="status"><span>✓ Encrypted</span><span>? Identity</span></div>
+    </div>
+  )}
+  {scene === 'curve' && (
+    <svg viewBox="0 0 260 132" aria-hidden="true">
+      <rect x="91" y="2" width="78" height="30" rx="9" fill="#283752"/>
+      <text x="130" y="22" style="fill:white" font-weight="600">P-256</text>
+      <path class="line" d="M130 32v14M61 58V46h138v12"/>
+      <rect y="58" width="122" height="72" rx="12" fill="#dceafa"/>
+      <rect x="138" y="58" width="122" height="72" rx="12" fill="#cef2e5"/>
+      <path class="line" d="M48 72h26l-4-4m4 4-4 4M74 82H48l4-4m-4 4 4 4M188 85l2-6 13-13 4 4-13 13-6 2zm12-16 4 4m-5 12h11"/>
+      <text x="61" y="103" font-weight="600">ECDH</text>
+      <text x="199" y="103" font-weight="600">ECDSA</text>
+      <text x="61" y="120">Agree on keys</text>
+      <text x="199" y="120">Sign a message</text>
+    </svg>
+  )}
+  {scene === 'deadline' && (
+    <svg viewBox="0 0 260 138" aria-hidden="true">
+      <path d="M16 22v94" stroke="#aab5c6" stroke-width="2"/>
+      {[
+        ['Feb 22, 2027', 'Site certificate expires', '#dceafa'],
+        ['Mar 15, 2027', 'Chrome’s planned cutoff', '#ffe1de'],
+        ['May 27, 2035', 'Issuing CA certificate expires', '#cef2e5'],
+      ].map(([date, event, color], i) => (
+        <g transform={`translate(0 ${i * 47})`}>
+          <circle cx="16" cy="21" r="10" fill={color}/>
+          <circle cx="16" cy="21" r="4" fill={i === 1 ? '#933c44' : '#283752'}/>
+          <text x="38" y="17" style="text-anchor:start" font-weight="600">{date}</text>
+          <text x="38" y="34" style="text-anchor:start">{event}</text>
+        </g>
+      ))}
+    </svg>
+  )}
+  {scene === 'log' && (
+    <div class="ledger">
+      <b>Public certificate log</b>
+      <div><span>bank.example</span><span>Expected</span></div>
+      <div><span>bank.example</span><span>Investigate</span></div>
+      <div class="question"><Mallory />“I was hoping nobody would notice.”</div>
+    </div>
+  )}
+  <figcaption><slot /></figcaption>
+</figure>
+
+<style>
+  figure {
+    box-sizing: border-box;
+    width: min(100%, 284px);
+    margin: 1.6rem auto;
+    padding: 15px;
+    background: var(--color-panel);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    font: 13px/1.4 var(--font-sans);
+    color: #283752;
+    text-align: center;
+    break-inside: avoid;
+  }
+  @media (min-width: 1080px) {
+    figure { float: right; clear: right; margin: 4px 0 22px 30px; }
+  }
+  figure > svg { display: block; width: 100%; }
+  text { text-anchor: middle; fill: #283752; font-size: 13px; }
+  .line { stroke: #283752; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  figcaption { margin-top: 12px; color: var(--color-ink-3); }
+  .impostor { display: grid; justify-items: center; gap: 8px; }
+  .speech { background: #ffe1de; border-radius: 12px 12px 12px 2px; padding: 6px 12px; }
+  .status, .ledger div { display: flex; align-items: center; gap: 8px; }
+  .status span, .ledger div span:last-child { padding: 4px 8px; border-radius: 7px; background: #cef2e5; }
+  .status span + span, .ledger div:nth-of-type(2) span:last-child { background: #ffedb9; }
+  .ledger div { justify-content: space-between; margin-top: 8px; }
+  .ledger .question { border-top: 1px solid var(--color-border); padding-top: 9px; text-align: left; }
+  .question :global(svg) { flex-shrink: 0; }
+</style>

@@ -1,0 +1,200 @@
+---
+import Mallory from './Mallory.astro';
+
+interface Props {
+  scene?: 'lunch' | 'delivery' | 'agreement' | 'impostor' | 'trust';
+}
+const { scene = 'lunch' } = Astro.props;
+const panels = {
+  lunch: {
+    actions: ['Encrypts', 'Decrypts'],
+    reaction: 'No key. No lunch.',
+    caption: 'Same key at both ends. Gibberish in between.',
+  },
+  delivery: {
+    actions: ['Sends the key', 'Gets a copy'],
+    reaction: '“Table for three?”',
+    caption: 'Send the secret key in plain sight and Mallory gets a copy, too.',
+  },
+  agreement: {
+    actions: ['Derives the secret', 'Derives the secret'],
+    reaction: '“I took notes!”',
+    caption: 'Public values cross the wire. Private keys stay put.',
+  },
+  impostor: {
+    actions: ['Expects Bob', 'Expects Alice'],
+    reaction: '',
+    caption: 'Two encrypted conversations. One very well-informed Mallory.',
+  },
+  trust: {
+    actions: ['Checks Bob’s ID', 'Checks Alice’s ID'],
+    reaction: '',
+    caption: 'Each can verify Clara’s signature with her trusted public key. Clara never needs their shared secret.',
+  },
+};
+const panel = panels[scene];
+---
+<div class="illustrated">
+<div><slot /></div>
+<figure class={scene}>
+  {scene === 'trust' && (
+    <div class="clara">
+      <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+        <circle cx="33" cy="33" r="32" fill="#ece4ff"/>
+        <path d="M11 56Q33 31 55 56Q33 75 11 56" fill="#6b50a0"/>
+        <circle cx="33" cy="16" r="11" fill="#39263c"/>
+        <rect x="15" y="13" width="36" height="35" rx="16" fill="#39263c"/>
+        <rect x="19" y="17" width="28" height="31" rx="14" fill="#da926a"/>
+        <path d="M18 29Q36 26 38 16Q39 25 49 27L46 15H19Z" fill="#39263c"/>
+        <g stroke="#302331" stroke-width="1.6" fill="none" stroke-linecap="round">
+          <circle cx="26" cy="32" r="5"/><circle cx="40" cy="32" r="5"/>
+          <path d="M31 32h4m-9 0v1m14-1v1m-11 7q4 4 8 0"/>
+        </g>
+        <circle cx="54" cy="53" r="12" fill="#6b50a0" stroke="white" stroke-width="2"/>
+        <path d="M49 53l3 3 7-7" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <b>Clara Anderson</b>
+      <span>Certificate authority</span>
+      <div class="branches"></div>
+    </div>
+  )}
+  <div class="exchange">
+    {['Alice', 'Bob'].map((person, i) => (
+      <div class:list={['person', { bob: i === 1 }]}>
+        {scene === 'lunch' && <span class="message">Lunch at 1?</span>}
+        {scene === 'delivery' && <span class="message">{i ? 'Thanks!' : 'Here’s the key'}</span>}
+        {scene === 'agreement' && <span class="message">Private key</span>}
+        {scene === 'trust' && (
+          <div class="credential">
+            <b>{person}’s public key</b>
+            <span>✓ Signed by Clara</span>
+          </div>
+        )}
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="31" fill="currentColor"/>
+          <path d="M10 54Q32 31 54 54Q32 72 10 54" fill="#283752"/>
+          {i === 0 && <path d="M13 41Q8 8 32 8T51 41Z" fill="#513344"/>}
+          <rect x="18" y="13" width="28" height="32" rx="14" fill={i ? '#bd7952' : '#ffc99d'}/>
+          <path d={i ? 'M17 26Q13 8 30 9Q51 5 47 27L40 19Q30 24 17 22' : 'M15 29Q13 9 32 9T49 29Q35 26 30 17Q28 24 15 29'} fill={i ? '#2e2831' : '#513344'}/>
+          <path d="M26 29v2m12-2v2m-10 5q4 4 8 0" fill="none" stroke="#302331" stroke-width="2" stroke-linecap="round"/>
+          {scene !== 'trust' && scene !== 'impostor' && <g>
+            <circle cx="51" cy="51" r="12" fill="#ffde80" stroke="white" stroke-width="2"/>
+            <g transform="rotate(-45 51 51)" stroke="#704200" stroke-width="2" fill="none">
+              <circle cx="47" cy="51" r="3"/><path d="M50 51h9m-2 0v4m-4-4v3"/>
+            </g>
+          </g>}
+        </svg>
+        <b>{person}</b>
+        <span>{panel.actions[i]}</span>
+      </div>
+    ))}
+    <div class="wire">
+      {scene === 'lunch' && <span class="cipher">
+        <svg viewBox="0 0 16 18" width="14" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <rect x="2" y="8" width="12" height="9" rx="2"/><path d="M4 8V5a4 4 0 0 1 8 0v3m-4 3v3"/>
+        </svg>
+        7f a2 09…
+      </span>}
+      {scene === 'delivery' && <span class="cipher exposed">
+        <svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="6" cy="7" r="4"/><path d="M10 7h11m-3 0v5m-4-5v3"/>
+        </svg>
+        Secret key
+      </span>}
+      {scene === 'agreement' && <div class="arrows">
+        <span>Alice’s public value →</span>
+        <span>← Bob’s public value</span>
+      </div>}
+      {scene === 'impostor' && <div class="middle">
+        <span>← “I’m Bob”</span>
+        <span>“I’m Alice” →</span>
+        <Mallory />
+        <b>Mallory</b>
+      </div>}
+      {scene === 'trust' && <div class="arrows">
+        <span>Certificates</span>
+        <span>↔</span>
+        <span>Signed proofs</span>
+      </div>}
+      {panel.reaction && <div class="spy">
+        <Mallory />
+        <b>Mallory</b>
+        <span>{panel.reaction}</span>
+      </div>}
+    </div>
+  </div>
+  <figcaption>{panel.caption}</figcaption>
+</figure>
+</div>
+
+<style>
+  .illustrated {
+    display: grid;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  .illustrated > div :global(p:last-child) { margin-bottom: 0; }
+  @media (min-width: 1080px) {
+    .illustrated { grid-template-columns: 1fr 310px; gap: 30px; }
+  }
+  figure {
+    width: min(100%, 340px);
+    margin: 4px auto 0;
+    padding: 12px 5px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-panel);
+    text-align: center;
+    font: 12px/1.35 var(--font-sans);
+    color: var(--color-ink-3);
+  }
+  .exchange { display: grid; grid-template-columns: 29% 42% 29%; }
+  .person, .spy { display: flex; flex-direction: column; align-items: center; }
+  .person { --tint: #dceafa; }
+  .bob { grid-column: 3; --tint: #cef2e5; }
+  .message {
+    background: var(--tint);
+    color: #233659;
+    border-radius: 12px 12px 12px 2px;
+    padding: 5px;
+    white-space: nowrap;
+  }
+  .bob .message { border-radius: 12px 12px 2px; }
+  .person svg { color: var(--tint); width: 48px; margin-top: 6px; }
+  .clara svg { width: 50px; height: 50px; }
+  .spy :global(svg) { width: 36px; height: 36px; }
+  b { font-weight: 600; color: var(--color-ink); margin-top: 4px; }
+  .wire { grid-area: 1 / 2; position: relative; padding-top: 40px; }
+  .wire::before, .wire::after { content: ''; position: absolute; top: 55px; }
+  .wire::before { left: 0; right: 0; border-top: 1.5px solid #64748b; }
+  .wire::after { right: 0; border: 5px solid transparent; border-left: 8px solid #64748b; border-right: none; transform: translateY(-45%); }
+  .cipher { position: relative; display: inline-flex; gap: 3px; align-items: center; height: 30px; padding: 0 5px; border-radius: 7px; background: #283752; color: white; font: 11px monospace; }
+  .spy::before { content: ''; height: 12px; border-left: 2px dashed #c57474; }
+  .exposed { background: #ffde80; color: #704200; font: 600 11px var(--font-sans); }
+  .delivery .spy::before { border-left-style: solid; }
+  :is(.agreement, .trust, .impostor) .wire::before,
+  :is(.agreement, .trust, .impostor) .wire::after { display: none; }
+  .impostor .wire { padding: 0; }
+  .middle { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: 5px; }
+  .middle span { grid-column: 1 / -1; background: #ffe1de; border-radius: 9px; padding: 2px 6px; color: #7b3037; }
+  .impostor .person { align-self: center; }
+  .middle :global(svg), .middle b { grid-column: 1 / -1; }
+  .middle b { margin: 0; }
+  .arrows { display: grid; justify-content: center; gap: 5px; color: #233659; }
+  .agreement .arrows span { background: #dceafa; padding: 3px 2px; font-size: 11px; border-radius: 8px; }
+  .agreement .arrows span + span { background: #cef2e5; }
+  .agreement .wire { padding-top: 30px; }
+  .clara { display: flex; flex-direction: column; align-items: center; }
+  .clara span, .credential span { color: #674799; }
+  .trust .exchange { grid-template-columns: 33% 34% 33%; }
+  .branches { width: 67%; height: 12px; margin-top: 14px; border: solid #a895ce; border-width: 1.5px 1.5px 0; border-radius: 10px 10px 0 0; }
+  .branches::before { content: ''; display: block; width: 1.5px; height: 10px; background: #a895ce; margin: -10px auto 0; }
+  .credential { border: 1px solid #d4c7ea; border-radius: 8px; background: #f7f4ff; padding: 4px 2px; font-size: 11px; }
+  .credential b { display: block; margin: 0; }
+  .credential span { font-size: .9em; }
+  .trust .wire { padding-top: 32px; align-self: center; }
+  .trust .arrows { gap: 0; }
+  .trust .arrows span:nth-child(2) { font-size: 28px; line-height: 1; color: #694da1; }
+  figcaption { margin-top: 9px; padding-inline: 8px; color: var(--color-ink-4); }
+  @media (max-width: 1079px) { figure { margin-top: 18px; } }
+</style>
